@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Мысли и шалости" />
+    <meta name="application-name" content="Мысли и шалости" />
+    <meta name="theme-color" id="metaThemeColor" content="#d6dfec" />
+    <title>Мысли и шалости</title>
+    <link rel="icon" id="dynamicFavicon" type="image/png" />
+    <link rel="apple-touch-icon" id="dynamicAppleIcon" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-mode="day" data-theme="cyberpunk_day">
+    <canvas id="mistCanvas"></canvas>
+    <div id="stickerOverlay"></div>
+
+    <div
+      class="edge-swipe-indicator"
+      id="edgeSwipeIndicator"
+      aria-hidden="true"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+    </div>
+
+    <header class="top-header">
+      <div class="top-row-1">
+        <div class="spaces-strip" id="spacesStrip"></div>
+        <div class="top-right-actions">
+          <button
+            type="button"
+            class="glass-circle-btn lg-top-btn"
+            id="openHelpCircleBtn"
+            aria-label="Подсказка по режиму"
+          >
+            ?
+          </button>
+          <button
+            type="button"
+            class="glass-circle-btn lg-top-btn"
+            id="openSettingsBtn"
+            aria-label="Настройки"
+          >
+            <svg
+              width="23"
+              height="23"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="3"></circle>
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="top-row-2">
+        <div class="world-name-pill" id="worldNamePill">
+          <span class="world-prefix" id="worldPrefix" style="display: none"
+            >Каждый раз когда я</span
+          >
+          <span class="world-title-text" id="worldTitleText"
+            >Пространство 1</span
+          >
+          <span
+            class="world-edit-pencil"
+            id="worldEditPencil"
+            style="display: none"
+            aria-hidden="true"
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 20h9"></path>
+              <path
+                d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
+              ></path>
+            </svg>
+          </span>
+          <span
+            class="world-count-badge"
+            id="worldCountBadge"
+            style="display: none"
+            >0</span
+          >
+        </div>
+        <div class="tag-filter-strip" id="tagFilterStrip"></div>
+      </div>
+    </header>
+
+    <div class="bottom-bar">
+      <button
+        type="button"
+        class="calendar-bottom-btn"
+        id="bottomCalendarBtn"
+        aria-label="Календарь"
+      >
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="packs-button"
+        id="openShopCircleBtn"
+        aria-label="Оформление"
+        style="border-color: var(--accent-color); color: var(--accent-color)"
+      >
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="main-plus-btn"
+        id="mainPlusBtn"
+        aria-label="Добавить"
+      >
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        >
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="mode-toggle-circle lg-mode-btn"
+        id="modeToggleBtn"
+        aria-label="Переключить День и Ночь"
+      >
+        <svg
+          id="sunIconSvg"
+          width="27"
+          height="27"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="4.5"></circle>
+          <line x1="12" y1="2.5" x2="12" y2="4.5"></line>
+          <line x1="12" y1="19.5" x2="12" y2="21.5"></line>
+          <line x1="4.9" y1="4.9" x2="6.3" y2="6.3"></line>
+          <line x1="17.7" y1="17.7" x2="19.1" y2="19.1"></line>
+          <line x1="2.5" y1="12" x2="4.5" y2="12"></line>
+          <line x1="19.5" y1="12" x2="21.5" y2="12"></line>
+          <line x1="4.9" y1="19.1" x2="6.3" y2="17.7"></line>
+          <line x1="17.7" y1="6.3" x2="19.1" y2="4.9"></line>
+        </svg>
+        <svg
+          id="moonIconSvg"
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="display: none"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="toast-pill" id="toastPill"></div>
+
+    <div class="modal-backdrop" id="thoughtFormModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div style="display: flex; align-items: center; gap: 9px">
+            <div class="modal-title" id="thoughtFormHeading">
+              Шаг 1/3 • Название
+            </div>
+            <div class="wizard-step-dots" id="wizardStepDots">
+              <span class="wizard-dot active" data-step-dot="1"></span>
+              <span class="wizard-dot" data-step-dot="2"></span>
+              <span class="wizard-dot" data-step-dot="3"></span>
+            </div>
+            <button
+              type="button"
+              class="wardrobe-circle-btn"
+              id="openThoughtWardrobeBtn"
+              aria-label="Гардероб"
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 6a2 2 0 1 0-2-2"></path>
+                <path
+                  d="M12 6v2l8.5 5.5a1.5 1.5 0 0 1-.8 2.7H4.3a1.5 1.5 0 0 1-.8-2.7L12 8"
+                ></path>
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="close-x" id="closeThoughtFormModal">
+            &times;
+          </button>
+        </div>
+        <div class="wizard-step-pane active" id="wizardStep1">
+          <label class="field-label" for="thoughtTitleInput"
+            >Назови мысль</label
+          >
+          <input
+            type="text"
+            class="text-input"
+            id="thoughtTitleInput"
+            maxlength="48"
+            placeholder="О чём эта мысль?"
+          />
+          <div class="reminder-block" id="thoughtReminderBlock">
+            <div class="reminder-head">
+              <button
+                type="button"
+                class="clock-toggle-btn"
+                id="toggleThoughtClockBtn"
+                aria-label="Время и дата исполнения"
+              >
+                ⏰ Часики напоминания
+              </button>
+              <span class="reminder-summary" id="thoughtReminderSummary"
+                >Не задано</span
+              >
+            </div>
+            <div
+              class="reminder-fields"
+              id="thoughtReminderFields"
+              style="display: none"
+            >
+              <input
+                type="date"
+                class="text-input compact-dt"
+                id="thoughtRemindDate"
+              />
+              <input
+                type="time"
+                class="text-input compact-dt"
+                id="thoughtRemindTime"
+              />
+            </div>
+          </div>
+          <div class="tag-picker-block" id="thoughtTagBlock">
+            <div
+              style="
+                font-size: 12px;
+                font-weight: 700;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+              "
+            >
+              💡 Тег с лампочкой
+            </div>
+            <div class="tag-chips-row" id="thoughtTagChips"></div>
+          </div>
+          <button type="button" class="primary-btn" id="wizardStep1NextBtn">
+            Ок
+          </button>
+        </div>
+        <div class="wizard-step-pane" id="wizardStep2">
+          <label class="field-label" for="thoughtNoteInput"
+            >Введи описание (можно пропустить)</label
+          >
+          <textarea
+            class="textarea-input"
+            id="thoughtNoteInput"
+            placeholder="Запишите детали, если хочется..."
+          ></textarea>
+          <div class="btn-row-2" style="margin-top: 0">
+            <button type="button" class="soft-btn" id="wizardStep2SkipBtn">
+              Пропустить
+            </button>
+            <button type="button" class="primary-btn" id="wizardStep2NextBtn">
+              Ок
+            </button>
+          </div>
+        </div>
+        <div class="wizard-step-pane" id="wizardStep3">
+          <label class="field-label">Подбери подходящий смайлик</label>
+          <div class="cat-tabs" id="dayCatTabs"></div>
+          <div class="sticker-grid" id="dayStickerGrid"></div>
+          <label class="field-label" for="customEmojiInput"
+            >Или свой смайлик с клавиатуры</label
+          >
+          <input
+            type="text"
+            class="text-input"
+            id="customEmojiInput"
+            maxlength="4"
+            placeholder="Например: 🌱 или 🌸"
+          />
+          <div class="btn-row-2" style="margin-top: 0; margin-bottom: 8px">
+            <button type="button" class="soft-btn" id="wizardStep3BackBtn">
+              ← Назад
+            </button>
+            <button type="button" class="soft-btn" id="wizardStep3ToDescBtn">
+              Описание
+            </button>
+          </div>
+          <button type="button" class="primary-btn" id="saveThoughtBtn">
+            Отпустить в туман
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="thoughtViewModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <div class="modal-title">Мысль в тумане</div>
+            <button
+              type="button"
+              class="share-circle-btn lg-share-btn"
+              id="copyThoughtBtn"
+              aria-label="Копировать мысль"
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path
+                  d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                ></path>
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="close-x" id="closeThoughtViewModal">
+            &times;
+          </button>
+        </div>
+        <div class="view-hero">
+          <div class="view-icon-circle" id="viewThoughtIcon"></div>
+          <div class="modal-title" id="viewThoughtTitle">Без названия</div>
+          <div
+            class="view-age-badge"
+            id="viewThoughtAge"
+            style="display: none"
+          ></div>
+          <div
+            class="view-note-box"
+            id="viewThoughtNote"
+            style="display: none"
+          ></div>
+        </div>
+        <div
+          class="btn-row-2"
+          id="thoughtNormalActionsRow"
+          style="margin-top: 14px"
+        >
+          <button
+            type="button"
+            class="primary-btn"
+            id="enterWorldBtn"
+            style="padding: 11px 8px; font-size: 13.5px"
+          >
+            Войти в мир
+          </button>
+          <button type="button" class="soft-btn" id="openThoughtRelationBtn">
+            Связи мыслей
+          </button>
+          <button type="button" class="soft-btn" id="editThoughtBtn">
+            Изменить
+          </button>
+          <button type="button" class="soft-btn danger" id="dissolveThoughtBtn">
+            Развеять
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="nightWorldModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title" id="nightWorldModalTitle">
+            Новый мир привычки
+          </div>
+          <button type="button" class="close-x" id="closeNightWorldModal">
+            &times;
+          </button>
+        </div>
+        <label class="field-label" for="nightHabitInput"
+          >Каждый раз когда я…</label
+        >
+        <input
+          type="text"
+          class="text-input"
+          id="nightHabitInput"
+          maxlength="46"
+          placeholder="тревожусь / трачу лишнее..."
+        />
+        <div class="chips-wrap" id="nightHabitChips"></div>
+        <div class="reminder-block" id="habitTriggerBlock">
+          <div class="reminder-head">
+            <button
+              type="button"
+              class="clock-toggle-btn"
+              id="toggleHabitClockBtn"
+              aria-label="Таймер события и пропуска"
+            >
+              ⏰ Таймер пропуска
+            </button>
+            <span class="reminder-summary" id="habitTriggerSummary">Выкл</span>
+          </div>
+          <div
+            class="reminder-fields"
+            id="habitTriggerFields"
+            style="display: none"
+          >
+            <input
+              type="time"
+              class="text-input compact-dt"
+              id="habitTriggerTime"
+              value="11:30"
+            />
+            <select class="text-input compact-dt" id="habitTriggerRepeat">
+              <option value="daily">Каждый день</option>
+              <option value="once">Один раз</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="primary-btn" id="saveNightWorldBtn">
+          Сохранить мир
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="impViewModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <div class="modal-title">Шалость в тумане</div>
+          </div>
+          <button type="button" class="close-x" id="closeImpViewModal">
+            &times;
+          </button>
+        </div>
+        <div class="view-hero">
+          <div class="view-icon-circle" id="viewImpIcon"></div>
+          <div
+            style="font-size: 14px; font-weight: 700; color: var(--text-muted)"
+            id="viewImpTime"
+          >
+            Появилась в 12:00
+          </div>
+        </div>
+        <div
+          id="impNormalActionsRow"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+          "
+        >
+          <button
+            type="button"
+            class="wardrobe-circle-btn"
+            id="openImpWardrobeBtn"
+            aria-label="Гардероб"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 6a2 2 0 1 0-2-2"></path>
+              <path
+                d="M12 6v2l8.5 5.5a1.5 1.5 0 0 1-.8 2.7H4.3a1.5 1.5 0 0 1-.8-2.7L12 8"
+              ></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="soft-btn danger"
+            id="dissolveImpBtn"
+            style="flex: 1"
+          >
+            Развеять
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="wardrobeModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">Гардероб подарков</div>
+          <button type="button" class="close-x" id="closeWardrobeModal">
+            &times;
+          </button>
+        </div>
+        <p class="ward-info">
+          Можно выбрать и смайлик, и рамку. Повторное нажатие снимает смайлик.
+        </p>
+        <div class="wardrobe-grid" id="wardrobeGrid"></div>
+        <button type="button" class="primary-btn" id="saveWardrobeBtn">
+          Применить
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="renameDayModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">Название мира</div>
+          <button type="button" class="close-x" id="closeRenameDayModal">
+            &times;
+          </button>
+        </div>
+        <label class="field-label" for="renameDayInput">Введите название</label>
+        <input
+          type="text"
+          class="text-input"
+          id="renameDayInput"
+          maxlength="44"
+        />
+        <button type="button" class="primary-btn" id="saveRenameDayBtn">
+          Сохранить
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="settingsModal">
+      <div class="modal-card">
+        <div class="modal-header" style="margin-bottom: 12px">
+          <div class="modal-title" id="settingsModalTitle">Настройки</div>
+          <button type="button" class="close-x" id="closeSettingsModal">
+            &times;
+          </button>
+        </div>
+        <div id="settingsPane">
+          <div class="setting-group" id="newDaySection" style="display: none">
+            <button type="button" class="new-day-btn" id="newDayBtn">
+              <span>✦</span>
+              <span id="newDayBtnLabel">Начать новый день</span>
+            </button>
+            <div class="btn-row-2" id="newDayConfirmRow" style="display: none">
+              <button type="button" class="soft-btn" id="newDayCurrentBtn">
+                В этом мире
+              </button>
+              <button type="button" class="soft-btn danger" id="newDayAllBtn">
+                Во всех мирах
+              </button>
+            </div>
+            <button
+              type="button"
+              class="soft-btn calendar-open-btn"
+              id="openCalendarBtn"
+            >
+              <span>📅</span>
+              <span id="calendarBtnLabel">Календарь</span>
+            </button>
+          </div>
+          <div class="setting-group">
+            <div
+              class="toggle-row"
+              id="perWorldThemeRow"
+              style="margin-bottom: 10px"
+            >
+              <span
+                style="font-size: 13.5px; font-weight: 600"
+                id="perWorldThemeLabel"
+                >Стиль на каждый мир отдельно</span
+              >
+              <div class="toggle-pill on" id="perWorldThemePill"></div>
+            </div>
+            <span class="field-label" id="themeSectionLabel"
+              >Фон и стиль тумана</span
+            >
+            <div class="theme-selector" id="themeSelector"></div>
+          </div>
+          <div
+            class="setting-group"
+            id="ownedPacksSection"
+            style="display: none"
+          >
+            <span class="field-label" id="ownedPacksLabel">Наборы</span>
+            <div
+              id="ownedPacksList"
+              style="display: flex; flex-direction: column; gap: 8px"
+            ></div>
+          </div>
+          <div class="setting-group">
+            <span class="field-label" id="langSectionLabel"
+              >Язык / Language</span
+            >
+            <div class="lang-switch-row">
+              <button type="button" class="lang-pill-btn active" id="langRuBtn">
+                🇷🇺 Русский
+              </button>
+              <button type="button" class="lang-pill-btn" id="langEnBtn">
+                🇬🇧 English
+              </button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <div class="toggle-row" id="soundToggleRow">
+              <span style="font-size: 14px; font-weight: 600" id="soundLabel"
+                >Звуки АСМР</span
+              >
+              <div class="toggle-pill on" id="soundTogglePill"></div>
+            </div>
+          </div>
+          <div class="setting-group">
+            <span class="field-label" id="exportCopyLabel"
+              >Экспорт в буфер обмена</span
+            >
+            <button type="button" class="soft-btn" id="copyAllNotesBtn">
+              📋 Копировать все мысли и шалости
+            </button>
+          </div>
+          <div class="setting-group" style="margin-bottom: 0">
+            <span class="field-label" id="spaceManageLabel"
+              >Управление пространством</span
+            >
+            <div class="btn-row-2" style="margin-top: 0">
+              <button type="button" class="soft-btn" id="renameCurrentSpaceBtn">
+                Переименовать
+              </button>
+              <button
+                type="button"
+                class="soft-btn danger"
+                id="deleteCurrentSpaceBtn"
+              >
+                Удалить мир
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="shopModal">
+      <div class="modal-card">
+        <div class="modal-header" style="margin-bottom: 12px">
+          <div class="modal-title" id="shopModalTitle">Оформление</div>
+          <button type="button" class="close-x" id="closeShopModal">
+            &times;
+          </button>
+        </div>
+        <div id="shopPane">
+          <div id="packs"></div>
+          <div id="gallery"></div>
+          <div id="loot"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="calendarModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">Календарь недели</div>
+          <button type="button" class="close-x" id="closeCalendarModal">
+            &times;
+          </button>
+        </div>
+        <div class="week-strip" id="weekStrip"></div>
+        <div class="cal-summary-bar">
+          <span id="calDayLabel">Сегодня</span>
+          <span id="calWeekTotal">За неделю: 0</span>
+        </div>
+        <div id="calWorldsContainer"></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="onboardModal">
+      <div class="modal-card onboard-card">
+        <div class="onboard-visual" id="onboardVisual"></div>
+        <div class="onboard-badge" id="onboardBadge">День • Мысли</div>
+        <div class="onboard-title" id="onboardTitle">
+          Всё просто в Дневном мире
+        </div>
+        <div class="onboard-desc" id="onboardDesc"></div>
+        <button type="button" class="primary-btn" id="onboardNextBtn">
+          Понятно
+        </button>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="thoughtRelationModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title" id="thoughtRelationTitle">Связи мысли</div>
+          <button type="button" class="close-x" id="closeThoughtRelationModal">
+            &times;
+          </button>
+        </div>
+        <div
+          id="relationSourceInfo"
+          style="
+            padding: 9px 12px;
+            border-radius: 14px;
+            background: var(--chip-bg);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+          "
+        ></div>
+        <div id="thoughtRelationList"></div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="missedEventsModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title" id="missedEventsTitle">
+            Проверка событий за день
+          </div>
+          <button type="button" class="close-x" id="closeMissedEventsModal">
+            &times;
+          </button>
+        </div>
+        <div
+          id="missedEventsList"
+          style="display: flex; flex-direction: column; gap: 10px"
+        ></div>
+      </div>
+    </div>
+    <script src="stickers.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
